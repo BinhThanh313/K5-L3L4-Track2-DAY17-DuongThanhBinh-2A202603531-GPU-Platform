@@ -1,0 +1,63 @@
+{
+  "p2p": {
+    "size_mb": 32,
+    "one_way_ms": 25.012075000176992,
+    "bw_mb_s": 1279.3820584567077
+  },
+  "allreduce": [
+    {
+      "world_size": 2,
+      "size_mb": 8,
+      "median_ms": 46.36,
+      "min_ms": 13.4,
+      "correct": true,
+      "ring_formula_ms": 6.25,
+      "ratio_measured_over_ring": 7.41
+    },
+    {
+      "world_size": 2,
+      "size_mb": 32,
+      "median_ms": 181.74,
+      "min_ms": 127.04,
+      "correct": true,
+      "ring_formula_ms": 25.01,
+      "ratio_measured_over_ring": 7.27
+    },
+    {
+      "world_size": 2,
+      "size_mb": 64,
+      "median_ms": 420.19,
+      "min_ms": 327.54,
+      "correct": true,
+      "ring_formula_ms": 50.02,
+      "ratio_measured_over_ring": 8.4
+    },
+    {
+      "world_size": 4,
+      "size_mb": 8,
+      "median_ms": 38.53,
+      "min_ms": 22.22,
+      "correct": true,
+      "ring_formula_ms": 9.38,
+      "ratio_measured_over_ring": 4.11
+    },
+    {
+      "world_size": 4,
+      "size_mb": 32,
+      "median_ms": 119.49,
+      "min_ms": 101.85,
+      "correct": true,
+      "ring_formula_ms": 37.52,
+      "ratio_measured_over_ring": 3.18
+    },
+    {
+      "world_size": 4,
+      "size_mb": 64,
+      "median_ms": 206.15,
+      "min_ms": 167.35,
+      "correct": true,
+      "ring_formula_ms": 75.04,
+      "ratio_measured_over_ring": 2.75
+    }
+  ]
+}

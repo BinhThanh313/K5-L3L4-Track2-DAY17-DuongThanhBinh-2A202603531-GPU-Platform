@@ -1,0 +1,59 @@
+{
+  "ray_version": "2.60.1",
+  "mp_spawn": {
+    "wall_s": 6.799,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "imbalance": 1.0313,
+    "per_worker": {
+      "0": 1525,
+      "1": 1447,
+      "2": 1481,
+      "3": 1547
+    }
+  },
+  "ray_init_s": 10.968,
+  "ray_cold_run": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1525,
+      "1": 1447,
+      "2": 1481,
+      "3": 1547
+    },
+    "per_worker_s": {
+      "0": 0.9093,
+      "1": 0.8831,
+      "2": 0.8887,
+      "3": 0.9051
+    },
+    "wall_s": 1.2307,
+    "imbalance": 1.0313
+  },
+  "ray_warm_run": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1525,
+      "1": 1447,
+      "2": 1481,
+      "3": 1547
+    },
+    "per_worker_s": {
+      "0": 0.9735,
+      "1": 0.878,
+      "2": 0.9355,
+      "3": 0.9712
+    },
+    "wall_s": 0.979,
+    "imbalance": 1.0313
+  }
+}

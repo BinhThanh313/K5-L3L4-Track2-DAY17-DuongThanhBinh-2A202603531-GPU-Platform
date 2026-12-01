@@ -3,11 +3,11 @@
 ## 1. Thông tin học viên
 
 - **Họ và tên:** Dương Thanh Bình
-- **MSSV:** `2A202603531` (khai báo nhất quán trong [submission/student.txt](../../submission/student.txt))
-- **Lớp:** *(điền lớp của bạn, ví dụ K5-L3L4-Track2)*
-- **Email:** *(điền email của bạn)*
+- **MSSV:** 2A202603531 
+- **Lớp:**  K5-L3L4-Track2
+- **Email:** 26ai.binhdt2@vinuni.edu.vn
 - **Link repo bài nộp:** https://github.com/BinhThanh313/K5-L3L4-Track2-DAY17-DuongThanhBinh-2A202603531-GPU-Platform
-- **Ngày học Day17 theo lịch lớp:** *(điền ngày học theo lịch lớp)*
+- **Ngày học Day17 theo lịch lớp:** 01/12/2026
 - **Môi trường S1 và laptop S2:** Windows 11 (AMD64, 12 vCPU, Python 3.12.8), chạy chung cả S1 và S2 trên máy local có GPU **NVIDIA GeForce RTX 3050 6GB Laptop GPU** (`sm_86`, Driver `617.14`, PyTorch `2.5.1+cu121`, cuDNN `90100`). Bằng chứng: [results/env.json](../../results/env.json), [results/local.json](../../results/local.json).
 - **Nguồn S1:** Toàn bộ số đo thực hiện trực tiếp trên **GPU thật** (`valid: true`), không sử dụng fixture dự phòng.
 
@@ -51,6 +51,12 @@ Bài lab đi qua đầy đủ 5 checkpoint (CP1–CP5) với lịch sử commit 
   - [01-gpu-classifier-deployment.yaml](../../submission/s3/manifests/01-gpu-classifier-deployment.yaml) (`Deployment` + `Service` + `PodDisruptionBudget`, `nvidia.com/gpu: 1`, `readinessProbe` chờ load model & warmup).
   - [02-keda-scaledobject.yaml](../../submission/s3/manifests/02-keda-scaledobject.yaml) (KEDA `ScaledObject` theo `queue_depth`, `stabilizationWindowSeconds: 45`).
   - [03-kueue-quota.yaml](../../submission/s3/manifests/03-kueue-quota.yaml) (`ResourceFlavor` + `ClusterQueue` + `LocalQueue` phân chia quota serving/training).
+
+### Bonus (tối đa +10 điểm)
+- **GPU local verification ladder (+1):** [LOCAL_GPU_LADDER.md](../../submission/bonus/LOCAL_GPU_LADDER.md) — 5 tầng kiểm chứng trên RTX 3050 6GB local (matmul `4096×4096`: CPU `398.2 ms` → GPU fp32 `31.42 ms` (`12.7×`) → GPU fp16 `9.59 ms` (`41.5×`)).
+- **Gloo all-reduce vs công thức Ring (+2):** [gloo_allreduce.py](../../submission/bonus/gloo_allreduce.py), [GLOO_ALLREDUCE.md](../../submission/bonus/GLOO_ALLREDUCE.md), [gloo_allreduce.json](../../results/bonus/gloo_allreduce.json) — đo $B = 1{,}279.4\text{ MB/s}$, so sánh $N=2, 4$ với $S \in \{8, 32, 64\}\text{ MB}$ (`2.75×` so với công thức lý thuyết ở $N=4, 64\text{ MB}$).
+- **Ray local sharding so với `multiprocessing` (+1):** [ray_shard.py](../../submission/bonus/ray_shard.py), [RAY_COMPARISON.md](../../submission/bonus/RAY_COMPARISON.md), [ray_shard.json](../../results/bonus/ray_shard.json) — `mp.spawn` `6.80 s` vs Ray warm task `0.98 s` (`6.94×`), `imbalance = 1.03×`, `0` mất/trùng.
+- **Thử thách YOLOX-tiny (+6: setup +2 / tối ưu +2 / ONNX +2):** [SETUP-yolox.md](../../submission/yolox/SETUP-yolox.md), [BENCHMARK-yolox.md](../../submission/yolox/BENCHMARK-yolox.md), [bench_yolox.py](../../submission/yolox/bench_yolox.py), [bench_yolox.json](../../results/yolox/bench_yolox.json).
 
 ---
 

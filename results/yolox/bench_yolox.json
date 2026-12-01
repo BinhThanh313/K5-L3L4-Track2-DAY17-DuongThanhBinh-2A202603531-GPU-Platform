@@ -1,0 +1,126 @@
+{
+  "env": {
+    "python": "3.12.8",
+    "torch": "2.5.1+cu121",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "ort": "1.20.2",
+    "ort_active_provider": "CUDAExecutionProvider"
+  },
+  "dog_detections_torch": [
+    {
+      "class": "bicycle",
+      "score": 0.8871,
+      "box_xyxy": [
+        124.30000305175781,
+        130.3000030517578,
+        560.5999755859375,
+        418.70001220703125
+      ]
+    },
+    {
+      "class": "car",
+      "score": 0.6985,
+      "box_xyxy": [
+        470.5,
+        81.30000305175781,
+        688.2999877929688,
+        169.39999389648438
+      ]
+    },
+    {
+      "class": "cat",
+      "score": 0.5553,
+      "box_xyxy": [
+        131.0,
+        218.10000610351562,
+        310.1000061035156,
+        540.5
+      ]
+    }
+  ],
+  "dog_detections_onnx": [
+    {
+      "class": "bicycle",
+      "score": 0.8876,
+      "box_xyxy": [
+        124.30000305175781,
+        130.3000030517578,
+        560.5999755859375,
+        418.70001220703125
+      ]
+    },
+    {
+      "class": "car",
+      "score": 0.6979,
+      "box_xyxy": [
+        470.5,
+        81.30000305175781,
+        688.2999877929688,
+        169.39999389648438
+      ]
+    },
+    {
+      "class": "cat",
+      "score": 0.5555,
+      "box_xyxy": [
+        131.0,
+        218.0,
+        310.1000061035156,
+        540.5
+      ]
+    }
+  ],
+  "end_to_end_breakdown_b1": {
+    "cpu_preprocess_ms": 1.609,
+    "gpu_forward_ms": 9.17,
+    "cpu_postprocess_nms_ms": 0.954
+  },
+  "torch_benchmarks": {
+    "baseline_fp32_b1": {
+      "batch": 1,
+      "median_ms": 9.848,
+      "p95_ms": 13.265,
+      "img_s": 101.5
+    },
+    "batch16_fp32": {
+      "batch": 16,
+      "median_ms": 47.138,
+      "p95_ms": 47.588,
+      "img_s": 339.4
+    },
+    "batch16_fp16": {
+      "batch": 16,
+      "median_ms": 28.371,
+      "p95_ms": 29.178,
+      "img_s": 564.0,
+      "max_abs_diff_vs_fp32": 5.05469
+    },
+    "batch16_fp16_nhwc": {
+      "batch": 16,
+      "median_ms": 23.782,
+      "p95_ms": 24.499,
+      "img_s": 672.8,
+      "max_abs_diff_vs_fp32": 4.80469
+    }
+  },
+  "onnx_benchmarks": {
+    "onnx_b1": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 1,
+      "median_ms": 6.994,
+      "p95_ms": 7.688,
+      "img_s": 143.0,
+      "max_abs_diff_vs_torch_fp32": 5.092987,
+      "mean_abs_diff_vs_torch_fp32": 0.003295
+    },
+    "onnx_b16": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 16,
+      "median_ms": 57.995,
+      "p95_ms": 59.304,
+      "img_s": 275.9,
+      "max_abs_diff_vs_torch_fp32": 4.234436,
+      "mean_abs_diff_vs_torch_fp32": 0.00249
+    }
+  }
+}
