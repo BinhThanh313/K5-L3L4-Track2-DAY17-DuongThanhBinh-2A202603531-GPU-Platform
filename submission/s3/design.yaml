@@ -1,0 +1,78 @@
+# Section 3 · machine-readable design for LogiX-VN Parcel Sorting AI (100x scale)
+app:
+  name: "LogiX-VN Parcel Sorting AI"
+  one_line: "Real-time parcel image classification at 100 national sorting hubs routing packages on high-speed conveyor belts."
+
+load:
+  peak_rps: 10000
+  peak_to_avg: 4.0
+  slo_p95_ms: 150
+  assumption_why: "Baseline 1 hub runs 10 belts x 10 parcels/s = 100 req/s; 100x national scale (100 hubs during 11.11/Tet sale peak) reaches 10,000 req/s peak (2,500 req/s daily average, 4x evening burst). Belt speed 1.5 m/s with 30 cm camera-to-diverter distance requires p95 <= 150 ms."
+
+tiers:
+  - name: "api-gateway"
+    kind: "Deployment"
+    bound: "io"
+    load_share: 1.0
+    per_replica_rps: 1250
+    target_util: 0.7
+    replicas_peak: 12
+    replicas_min: 3
+    latency_s: 0.015
+    in_flight: 150.0
+    cold_start_s: 5.0
+    scale_signal: "concurrency"
+    gpu: {type: none, per_replica: 0, sharing: none}
+
+  - name: "gpu-classifier"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 4000
+    target_util: 0.7
+    replicas_peak: 4
+    replicas_min: 2
+    latency_s: 0.025
+    in_flight: 250.0
+    cold_start_s: 25.0
+    scale_signal: "queue_depth"
+    gpu: {type: L4, per_replica: 1, sharing: dedicated}
+
+  - name: "route-postproc"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 2000
+    target_util: 0.7
+    replicas_peak: 8
+    replicas_min: 2
+    latency_s: 0.010
+    in_flight: 100.0
+    cold_start_s: 8.0
+    scale_signal: "queue_depth"
+    gpu: {type: none, per_replica: 0, sharing: none}
+
+evidence:
+  from_s1:
+    X_gpu_img_s: 20558.365198907097
+    T_cold_s: 0.25329770000098506
+  from_s2:
+    queue_policy_p95_wait_s: 1.0
+    cpu_policy_p95_wait_s: 113.0
+
+cost:
+  gpu_hour_usd: 0.80
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 96
+  usd_per_1k_requests: 0.00021
+
+failure_modes:
+  - what: "GPU pod accepts traffic while loading ResNet-18 weights or warming up fp16 cuDNN kernels, causing timeout spikes > 150 ms SLO."
+    detect: "Prometheus alert on nv_inference_request_duration_us p95 > 120 ms coinciding with pod start events and readiness transition."
+    respond: "Block Service endpoints with readinessProbe on /ready until weights are in VRAM and a synthetic warmup batch completes; keep replicas_min=2 across 2 AZs."
+  - what: "Conveyor camera burst at one major hub (e.g. HCM) causes uneven shard load or queue buildup while GPU pod CPU utilization stays below 20%."
+    detect: "KEDA/Prometheus alert on inference queue_depth > 200 or queue wait > 50 ms despite low CPU utilization."
+    respond: "Shard requests by full parcel_id using blake2b (imbalance 1.03x from S2) instead of depot code; autoscale on queue_depth rather than CPU; shed excess frames above 120 ms deadline to manual chute."
+  - what: "Single GPU node hardware/ECC error or NVML Xid fault drops 25% of peak inference capacity."
+    detect: "DCGM Exporter metric DCGM_FI_DEV_XID_ERRORS > 0 or uncorrectable ECC count > 0, plus livenessProbe failures."
+    respond: "Node Problem Detector cordons/drains the faulty GPU node, Kubernetes reschedules the pod onto a warm standby node, and PodDisruptionBudget + 70% target utilization absorbs remaining traffic on 3 healthy replicas (~3,333 req/s each < 4,000 req/s capacity)."

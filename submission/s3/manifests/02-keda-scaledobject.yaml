@@ -1,0 +1,36 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: gpu-classifier-queue-scaler
+  namespace: logix-serving
+spec:
+  scaleTargetRef:
+    name: gpu-classifier
+  pollingInterval: 5
+  cooldownPeriod: 45
+  minReplicaCount: 2
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15
+        scaleDown:
+          # Avoid thrashing and paying 25 s GPU pod cold start repeatedly (lesson from S2)
+          stabilizationWindowSeconds: 45
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 30
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:9090
+        metricName: parcel_inference_queue_depth
+        # Scale on pending queue depth, NOT CPU utilization (proven in S2)
+        query: sum(nv_inference_pending_request_count{model="parcel_resnet18"})
+        threshold: "64"

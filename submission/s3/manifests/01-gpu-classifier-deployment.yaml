@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-classifier
+  namespace: logix-serving
+  labels:
+    app: gpu-classifier
+    tier: inference
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gpu-classifier
+  template:
+    metadata:
+      labels:
+        app: gpu-classifier
+        tier: inference
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8002"
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: gpu-classifier
+      containers:
+        - name: resnet18-server
+          image: registry.logix-vn.internal/ai/parcel-resnet18-fp16:v1.4.0
+          ports:
+            - name: grpc
+              containerPort: 8001
+            - name: http
+              containerPort: 8000
+            - name: metrics
+              containerPort: 8002
+          env:
+            - name: MAX_BATCH_SIZE
+              value: "64"
+            - name: MAX_QUEUE_DELAY_MS
+              value: "15"
+            - name: PRECISION
+              value: "fp16"
+            - name: MEMORY_FORMAT
+              value: "channels_last"
+          resources:
+            requests:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              memory: "8Gi"
+              nvidia.com/gpu: 1
+          startupProbe:
+            httpGet:
+              path: /v2/health/ready
+              port: 8000
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            # Returns 200 ONLY after ResNet-18 weights are loaded into VRAM and fp16 warmup completes
+            httpGet:
+              path: /v2/health/ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /v2/health/live
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+      nodeSelector:
+        accelerator: nvidia-l4
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gpu-classifier
+  namespace: logix-serving
+spec:
+  selector:
+    app: gpu-classifier
+  ports:
+    - name: grpc
+      port: 8001
+      targetPort: 8001
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gpu-classifier-pdb
+  namespace: logix-serving
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: gpu-classifier
